@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discipleship Dashboard | Wednesday Night</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✝️</text></svg>">
+</head>
+<body>
+  <div class="dashboard">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-content">
+        <div class="logo">
+          <i class="fas fa-cross"></i>
+          <div>
+            <h1>Wednesday Night Discipleship</h1>
+            <span class="subtitle">Leadership Dashboard</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span id="lastUpdated" class="last-updated">Loading...</span>
+          <button id="refreshBtn" class="btn btn-primary">
+            <i class="fas fa-sync-alt"></i> Refresh
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+      <div class="loading-spinner">
+        <i class="fas fa-cross fa-spin"></i>
+        <p>Loading dashboard data...</p>
+      </div>
+    </div>
+
+    <!-- Error Message -->
+    <div id="errorMessage" class="error-message" style="display: none;">
+      <i class="fas fa-exclamation-circle"></i>
+      <span id="errorText">Error loading data</span>
+      <button onclick="location.reload()" class="btn btn-small">Retry</button>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Overview Cards -->
+      <section class="overview-section">
+        <h2><i class="fas fa-chart-line"></i> Overview</h2>
+        <div class="cards-grid">
+          <div class="card card-blue">
+            <div class="card-icon"><i class="fas fa-users"></i></div>
+            <div class="card-content">
+              <h3 id="totalStudents">--</h3>
+              <p>Total Students</p>
+            </div>
+            <div class="card-detail" id="studentDetail">SOR: -- | DOR: --</div>
+          </div>
+          <div class="card card-green">
+            <div class="card-icon"><i class="fas fa-user-tie"></i></div>
+            <div class="card-content">
+              <h3 id="totalLeaders">--</h3>
+              <p>Total Leaders</p>
+            </div>
+          </div>
+          <div class="card card-purple">
+            <div class="card-icon"><i class="fas fa-calendar-check"></i></div>
+            <div class="card-content">
+              <h3 id="attendanceRate">--%</h3>
+              <p>Attendance Rate</p>
+            </div>
+            <div class="card-progress">
+              <div class="progress-bar">
+                <div class="progress-fill progress-purple" id="attendanceProgress" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="card card-orange">
+            <div class="card-icon"><i class="fas fa-book"></i></div>
+            <div class="card-content">
+              <h3 id="homeworkRate">--%</h3>
+              <p>Homework Completion</p>
+            </div>
+            <div class="card-progress">
+              <div class="progress-bar">
+                <div class="progress-fill progress-orange" id="homeworkProgress" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="card card-teal">
+            <div class="card-icon"><i class="fas fa-star"></i></div>
+            <div class="card-content">
+              <h3 id="avgScore">--</h3>
+              <p>Avg. Score (out of 10)</p>
+            </div>
+          </div>
+          <div class="card card-red">
+            <div class="card-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="card-content">
+              <h3 id="followUpCount">--</h3>
+              <p>Need Follow-Up</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Charts Section -->
+      <section class="charts-section">
+        <h2><i class="fas fa-chart-pie"></i> Analytics</h2>
+        <div class="charts-grid">
+          <!-- Attendance Trend -->
+          <div class="chart-container">
+            <h3><i class="fas fa-calendar-alt"></i> Weekly Attendance</h3>
+            <canvas id="attendanceChart"></canvas>
+          </div>
+          
+          <!-- Homework Completion -->
+          <div class="chart-container">
+            <h3><i class="fas fa-tasks"></i> Homework by Week</h3>
+            <canvas id="homeworkChart"></canvas>
+          </div>
+          
+          <!-- Student Distribution -->
+          <div class="chart-container chart-small">
+            <h3><i class="fas fa-users"></i> Students by Group</h3>
+            <canvas id="groupChart"></canvas>
+          </div>
+          
+          <!-- Leader Load -->
+          <div class="chart-container chart-small">
+            <h3><i class="fas fa-balance-scale"></i> Leader Load</h3>
+            <canvas id="leaderLoadChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Follow-Up Section -->
+      <section class="followup-section">
+        <h2><i class="fas fa-hand-holding-heart"></i> Students Needing Follow-Up</h2>
+        <div class="table-container">
+          <table id="followUpTable">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Email</th>
+                <th>Assignment</th>
+                <th>Week</th>
+                <th>Due Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="6" class="loading-cell">
+                  <i class="fas fa-spinner fa-spin"></i> Loading...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Recent Scores Section -->
+      <section class="scores-section">
+        <h2><i class="fas fa-clipboard-check"></i> Recent Assignment Scores</h2>
+        <div class="table-container">
+          <table id="scoresTable">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Student</th>
+                <th>Week</th>
+                <th>Type</th>
+                <th>Score</th>
+                <th>Scripture</th>
+                <th>Spirit Led</th>
+                <th>Growth</th>
+                <th>Feedback</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="9" class="loading-cell">
+                  <i class="fas fa-spinner fa-spin"></i> Loading...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Leaders Section -->
+      <section class="leaders-section">
+        <h2><i class="fas fa-user-friends"></i> Leader Overview</h2>
+        <div class="leaders-grid" id="leadersGrid">
+          <div class="loading-cell">
+            <i class="fas fa-spinner fa-spin"></i> Loading leaders...
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="scripture">
+        <i class="fas fa-quote-left"></i>
+        "Therefore go and make disciples of all nations, baptizing them in the name of the Father and of the Son and of the Holy Spirit."
+        <i class="fas fa-quote-right"></i>
+        <span class="reference">— Matthew 28:19</span>
+      </div>
+      <p class="copyright">© 2026 Wednesday Night Discipleship | Built with ❤️ for the Kingdom</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
